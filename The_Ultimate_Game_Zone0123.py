@@ -65,9 +65,6 @@ st.markdown(
 )
 
 # Helpers for Sound and Confetti
-def play_sound(url):
-    st.markdown(f'<audio src="{url}" autoplay="true" style="display:none;"></audio>', unsafe_allow_html=True)
-
 def confetti_blast():
     st.balloons()
 
@@ -78,8 +75,9 @@ if 'rps_wins' not in st.session_state:
     st.session_state.rps_wins = 0
     st.session_state.rps_losses = 0
     st.session_state.rps_ties = 0
+# Initialize minesweeper state here if needed at start, but best to do in game
 
-option = st.sidebar.selectbox("CHOOSE A GAME", ["Select a Game", "Quiz Game", "Rock Paper Scissors"])
+option = st.sidebar.selectbox("CHOOSE A GAME", ["Select a Game", "Quiz Game", "Rock Paper Scissors", "Number Guessing", "Emoji Minesweeper"])
 
 # --- GAME 1: QUIZ ---
 if option == "Quiz Game":
@@ -100,9 +98,7 @@ if option == "Quiz Game":
         if score == 4:
             st.success("PERFECT SCORE! 🎉")
             confetti_blast()
-            play_sound("https://assets.mixkit.co")
-        else:
-            play_sound("https://assets.mixkit.co")
+        # Removed play_sound calls
 
 # --- GAME 2: ROCK PAPER SCISSORS ---
 elif option == "Rock Paper Scissors":
@@ -123,13 +119,84 @@ elif option == "Rock Paper Scissors":
             st.success("YOU WIN!")
             confetti_blast()
             st.session_state.rps_wins += 1
-            play_sound("https://assets.mixkit.co")
+            # Removed play_sound calls
         else:
             st.error("YOU LOST!")
             st.session_state.rps_losses += 1
-            play_sound("https://assets.mixkit.co")
+            # Removed play_sound calls
+            
+    st.write(f"WINS: {st.session_state.rps_wins} | LOSSES: {st.session_state.rps_losses} | TIES: {st.session_state.rps_ties}")
+
+
+# --- GAME 3 : NUMBER GUESSING ---
+# THIS BLOCK IS NOW CORRECTLY ALIGNED
+elif option == "Number Guessing":
+    st.header("NUMBER GUESSING GAME")
+    # WARNING: This number will change every time the user enters a number unless we use session_state
+    if 'number_to_guess' not in st.session_state:
+        st.session_state.number_to_guess = random.randint(1, 10)
+        st.session_state.guess_message = ""
+        
+    user_guess = st.number_input("GUESS A NUMBER BETWEEN 1 AND 10", min_value=1, max_value=10, step=1)
+    
+    if st.button("SUBMIT GUESS"):
+        if user_guess == st.session_state.number_to_guess:
+            st.session_state.guess_message = "CONGRATULATIONS! YOU GUESSED IT RIGHT! 🎉"
+            confetti_blast()
+            st.session_state.number_to_guess = random.randint(1, 10) # Reset for next game
+        else:
+            st.session_state.guess_message = "WRONG GUESS, TRY AGAIN!"
+    
+    if st.session_state.guess_message:
+        st.write(f"### {st.session_state.guess_message}")
+
+
+# --- GAME 4 : Emoji Minesweeper ---
+# THIS BLOCK IS NOW CORRECTLY ALIGNED
+elif option == "Emoji Minesweeper":
+    st.title("💎 Emoji Minesweeper")
+    st.write("Find all **5 Diamonds** to win, but avoid the **5 Bombs**!")
+
+    # Setup Game Memory
+    if 'mines_board' not in st.session_state:
+        items = ["💎"] * 5 + ["💣"] * 5
+        random.shuffle(items)
+        st.session_state.mines_board = items
+        st.session_state.mines_revealed = [False] * 10
+        st.session_state.mines_over = False
+
+    # Reset Game
+    if st.button("Reset Game Board"):
+        for key in ['mines_board', 'mines_revealed', 'mines_over']:
+            if key in st.session_state:
+                del st.session_state[key]
+        st.rerun()
+
+    # Game Grid Layout
+    col_set1 = st.columns(5)
+    col_set2 = st.columns(5)
+    all_grid_cols = col_set1 + col_set2
+
+    for i in range(10):
+        with all_grid_cols[i]:
+            if st.session_state.mines_revealed[i]:
+                st.button(st.session_state.mines_board[i], key=f"m_{i}", disabled=True)
+            else:
+                if st.button("❓", key=f"m_{i}") and not st.session_state.mines_over:
+                    st.session_state.mines_revealed[i] = True
+                    
+                    if st.session_state.mines_board[i] == "💣":
+                        st.session_state.mines_over = True
+                        st.error("BOOM! You hit a bomb! 💀")
+                    elif st.session_state.mines_revealed.count(True) == 5:
+                        st.balloons() # Confetti/Balloons
+                        st.snow()     # Extra celebration
+                        st.success("YOU WON! All diamonds found! 🏆")
+                        st.session_state.mines_over = True
+                    st.rerun()
 
 elif option == "Select a Game":
     st.write("SELECT A CHALLENGE FROM THE MENU.")
+    
 st.markdown("---") # Adds a horizontal line
-st.write("Created by: **[Nabiha Tanveer]**")
+st.write("Created by: **Nabiha Tanveer🌼**")

@@ -77,10 +77,10 @@ if 'rps_wins' not in st.session_state:
     st.session_state.rps_ties = 0
 # Initialize minesweeper state here if needed at start, but best to do in game
 
-option = st.sidebar.selectbox("CHOOSE A GAME", ["Select a Game", "Quiz Game", "Rock Paper Scissors", "Number Guessing", "Emoji Minesweeper"])
+option = st.sidebar.selectbox("CHOOSE A GAME", ["Select a Game", "Quiz Game❓", "Rock Paper Scissors🥊", "Number Guessing🤔", "Emoji Minesweeper💎"])
 
 # --- GAME 1: QUIZ ---
-if option == "Quiz Game":
+if option == "Quiz Game❓":
     st.header("SYSTEM QUIZ")
     q1 = st.text_input("What is the full form of RAM?").lower()
     q2 = st.text_input("What is the full form of SSD?").lower()
@@ -101,7 +101,7 @@ if option == "Quiz Game":
         # Removed play_sound calls
 
 # --- GAME 2: ROCK PAPER SCISSORS ---
-elif option == "Rock Paper Scissors":
+elif option == "Rock Paper Scissors🥊":
     st.header("ROCK PAPER SCISSORS")
     user_choice = st.selectbox("YOUR MOVE:", ["rock", "paper", "scissors"])
     
@@ -130,7 +130,7 @@ elif option == "Rock Paper Scissors":
 
 # --- GAME 3 : NUMBER GUESSING ---
 # THIS BLOCK IS NOW CORRECTLY ALIGNED
-elif option == "Number Guessing":
+elif option == "Number Guessing🤔":
     st.header("NUMBER GUESSING GAME")
     # WARNING: This number will change every time the user enters a number unless we use session_state
     if 'number_to_guess' not in st.session_state:
@@ -153,7 +153,7 @@ elif option == "Number Guessing":
 
 # --- GAME 4 : Emoji Minesweeper ---
 # THIS BLOCK IS NOW CORRECTLY ALIGNED
-elif option == "Emoji Minesweeper":
+elif option == "Emoji Minesweeper💎":
     st.title("💎 Emoji Minesweeper")
     st.write("Find all **5 Diamonds** to win, but avoid the **5 Bombs**!")
 
